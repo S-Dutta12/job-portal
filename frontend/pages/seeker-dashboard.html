@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Seeker Dashboard - JobPortal</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav id="nav"></nav>
+  <div class="container">
+    <div class="tabs">
+      <button id="btn-recommended" class="active" onclick="showTab('recommended')">Recommended jobs</button>
+      <button id="btn-applications" onclick="showTab('applications'); loadApplications()">My applications</button>
+      <button id="btn-interviews" onclick="showTab('interviews'); loadInterviews()">Interviews</button>
+      <button id="btn-profile" onclick="showTab('profile'); loadProfile()">Profile & resume</button>
+      <button id="btn-notifications" onclick="showTab('notifications'); loadNotifications()">Notifications</button>
+    </div>
+
+    <div id="tab-recommended" class="tab active"><div id="recList"></div></div>
+    <div id="tab-applications" class="tab"><div id="appList"></div></div>
+    <div id="tab-interviews" class="tab"><div id="interviewList"></div></div>
+
+    <div id="tab-profile" class="tab">
+      <div class="card">
+        <h3>My profile</h3>
+        <div class="grid2">
+          <div><label class="lbl">Full name</label><input id="p_name"></div>
+          <div><label class="lbl">Phone</label><input id="p_phone"></div>
+          <div><label class="lbl">Location</label><input id="p_location"></div>
+          <div><label class="lbl">Skills (comma separated)</label><input id="p_skills" placeholder="JavaScript, SQL"></div>
+        </div>
+        <label class="lbl">Education</label><textarea id="p_education" rows="2"></textarea>
+        <label class="lbl">Experience</label><textarea id="p_experience" rows="2"></textarea>
+        <p style="margin-top:14px"><button onclick="saveProfile()">Save profile</button></p>
+        <div id="msg" class="msg"></div>
+      </div>
+      <div class="card">
+        <h3>My resume</h3>
+        <p id="resumeStatus" class="muted"></p>
+        <input type="file" id="r_file" accept=".pdf,.doc,.docx">
+        <p style="margin-top:12px">
+          <button onclick="uploadResume()">Upload resume</button>
+          <button class="danger" onclick="removeResume()">Remove</button>
+        </p>
+        <div id="msg2" class="msg"></div>
+      </div>
+    </div>
+
+    <div id="tab-notifications" class="tab"><div id="notifList"></div></div>
+  </div>
+  <script src="/js/api.js"></script>
+  <script src="/js/seeker.js"></script>
+  <script>if (requireRole('seeker')) { renderNav(); loadRecommended(); }</script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Employer Dashboard - JobPortal</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav id="nav"></nav>
+  <div class="container">
+    <div class="tabs">
+      <button id="btn-jobs" class="active" onclick="showTab('jobs'); loadMyJobs()">My jobs</button>
+      <button id="btn-post" onclick="showTab('post')">Post a job</button>
+      <button id="btn-edit" style="display:none" onclick="showTab('edit')">Edit job</button>
+      <button id="btn-applicants" onclick="showTab('applicants')">Applicants</button>
+      <button id="btn-profile" onclick="showTab('profile'); loadProfile()">Company profile</button>
+      <button id="btn-notifications" onclick="showTab('notifications'); loadNotifications()">Notifications</button>
+      <button id="btn-interviews" onclick="showTab('interviews'); loadInterviews()">Interviews</button>
+      <button id="btn-schedule" style="display:none" onclick="showTab('schedule')">Schedule</button>
+    </div>
+
+    <div id="tab-jobs" class="tab active"><div id="jobList"></div></div>
+
+    <div id="tab-post" class="tab">
+      <div class="card">
+        <h3>Post a new job</h3>
+        <label class="lbl">Job title</label><input id="j_title">
+        <label class="lbl">Description</label><textarea id="j_desc" rows="4"></textarea>
+        <label class="lbl">Qualifications / requirements</label><textarea id="j_qual" rows="2"></textarea>
+        <label class="lbl">Required skills (comma separated)</label><input id="j_req" placeholder="JavaScript, SQL, React">
+        <div class="grid2">
+          <div><label class="lbl">Location</label><input id="j_loc"></div>
+          <div><label class="lbl">Job type</label>
+            <select id="j_type"><option>Full-time</option><option>Part-time</option><option>Internship</option><option>Contract</option></select></div>
+          <div><label class="lbl">Salary range</label><input id="j_salary" placeholder="3-5 LPA"></div>
+          <div><label class="lbl">Application deadline</label><input type="date" id="j_deadline"></div>
+        </div>
+        <p style="margin-top:14px"><button onclick="postJob()">Publish job</button></p>
+        <div id="msg" class="msg"></div>
+      </div>
+    </div>
+
+    <div id="tab-edit" class="tab">
+      <div class="card">
+        <h3>Edit job</h3>
+        <input type="hidden" id="e_id">
+        <label class="lbl">Job title</label><input id="e_title">
+        <label class="lbl">Description</label><textarea id="e_desc" rows="4"></textarea>
+        <label class="lbl">Qualifications / requirements</label><textarea id="e_qual" rows="2"></textarea>
+        <label class="lbl">Required skills (comma separated)</label><input id="e_req" placeholder="JavaScript, SQL, React">
+        <div class="grid2">
+          <div><label class="lbl">Location</label><input id="e_loc"></div>
+          <div><label class="lbl">Job type</label>
+            <select id="e_type"><option>Full-time</option><option>Part-time</option><option>Internship</option><option>Contract</option></select></div>
+          <div><label class="lbl">Salary range</label><input id="e_salary"></div>
+          <div><label class="lbl">Application deadline</label><input type="date" id="e_deadline"></div>
+        </div>
+        <p style="margin-top:14px">
+          <button onclick="saveJob()">Save changes</button>
+          <button class="danger" onclick="cancelEdit()">Cancel</button>
+        </p>
+        <div id="msg3" class="msg"></div>
+      </div>
+    </div>
+
+    <div id="tab-interviews" class="tab"><div id="interviewList"></div></div>
+
+    <div id="tab-schedule" class="tab">
+      <div class="card">
+        <h3>Schedule interview</h3>
+        <p id="s_candidate" class="muted"></p>
+        <input type="hidden" id="s_app">
+        <div class="grid2">
+          <div><label class="lbl">Date and time</label><input type="datetime-local" id="s_when"></div>
+          <div><label class="lbl">Mode</label>
+            <select id="s_mode"><option>Online</option><option>In-person</option></select></div>
+        </div>
+        <label class="lbl">Meeting link or address</label><input id="s_venue">
+        <label class="lbl">Notes for the candidate (optional)</label><textarea id="s_notes" rows="2"></textarea>
+        <p style="margin-top:14px">
+          <button onclick="saveInterview()">Send invitation</button>
+          <button class="danger" onclick="closeSchedule()">Cancel</button>
+        </p>
+        <div id="msg4" class="msg"></div>
+      </div>
+    </div>
+
+    <div id="tab-applicants" class="tab"><div id="applicantList"><div class="card">Open "My jobs" and click Applicants on a job.</div></div></div>
+
+    <div id="tab-profile" class="tab">
+      <div class="card">
+        <h3>Company profile</h3>
+        <div class="grid2">
+          <div><label class="lbl">Contact person</label><input id="p_name"></div>
+          <div><label class="lbl">Company name</label><input id="p_company"></div>
+          <div><label class="lbl">Phone</label><input id="p_phone"></div>
+          <div><label class="lbl">Location</label><input id="p_location"></div>
+        </div>
+        <p style="margin-top:14px"><button onclick="saveProfile()">Save</button></p>
+        <div id="msg2" class="msg"></div>
+      </div>
+    </div>
+
+    <div id="tab-notifications" class="tab"><div id="notifList"></div></div>
+  </div>
+  <script src="/js/api.js"></script>
+  <script src="/js/employer.js"></script>
+  <script>if (requireRole('employer')) { renderNav(); loadMyJobs(); }</script>
+</body>
+</html>

@@ -1,0 +1,295 @@
+### 1. Register
+POST http://localhost:5000/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "Test Seeker",
+  "email": "seeker@test.com",
+  "password": "123456",
+  "role": "seeker"
+}
+
+### 2. Login (copy the token from the response)
+POST http://localhost:5000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "seeker@test.com",
+  "password": "123456"
+}
+
+### 3. Who am I?
+GET http://localhost:5000/api/auth/me
+Authorization: Bearer PASTE_EMPLOYER_TOKEN
+
+
+### 4. Register an employer
+POST http://localhost:5000/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "Rahul Sharma",
+  "email": "employer@test.com",
+  "password": "123456",
+  "role": "employer",
+  "company_name": "TechNova Pvt Ltd"
+}
+
+### 5. Login as employer, then copy the token below
+POST http://localhost:5000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "employer@test.com",
+  "password": "123456"
+}
+
+### Paste the employer token here (no quotes)
+@employerToken = PASTE_EMPLOYER_TOKEN
+
+### 6. Update employer profile
+PUT http://localhost:5000/api/users/profile
+Content-Type: application/json
+Authorization: Bearer {{employerToken}}
+
+{
+  "location": "Kolkata",
+  "phone": "9876543210"
+}
+
+### 7. Post a job
+POST http://localhost:5000/api/jobs
+Content-Type: application/json
+Authorization: Bearer {{employerToken}}
+
+{
+  "title": "Junior Web Developer",
+  "description": "Build and maintain web applications.",
+  "qualifications": "B.Tech, knowledge of JavaScript",
+  "location": "Kolkata",
+  "job_type": "Full-time",
+  "salary_range": "3-5 LPA",
+  "deadline": "2026-12-31"
+}
+
+### 8. Search jobs (no login needed)
+GET http://localhost:5000/api/jobs?keyword=web&location=kolkata
+
+### 9. View one job
+GET http://localhost:5000/api/jobs/1
+
+### 10. Close the job
+PUT http://localhost:5000/api/jobs/1
+Content-Type: application/json
+Authorization: Bearer {{employerToken}}
+
+{
+  "status": "closed"
+}
+
+### 11. Search again (the closed job should not appear)
+GET http://localhost:5000/api/jobs?keyword=web
+
+### 12. Seeker tries to post a job (should be refused)
+POST http://localhost:5000/api/jobs
+Content-Type: application/json
+Authorization: Bearer PASTE_EMPLOYER_TOKEN
+{
+  "title": "Hacked job",
+  "description": "Should not work"
+}
+
+### Delete job 2
+DELETE http://localhost:5000/api/jobs/2
+Authorization: Bearer {{employerToken}}
+
+### Delete job 3
+DELETE http://localhost:5000/api/jobs/3
+Authorization: Bearer {{employerToken}}
+
+
+### ===== Variables =====
+@seekerToken = PASTE_EMPLOYER_TOKEN
+@jobId = 5
+@appId = 2
+
+### 14. Upload default resume (run this FIRST)
+POST http://localhost:5000/api/resume
+Authorization: Bearer {{seekerToken}}
+Content-Type: multipart/form-data; boundary=----B
+
+------B
+Content-Disposition: form-data; name="resume"; filename="sample-resume.pdf"
+Content-Type: application/pdf
+
+< ./sample-resume.pdf
+------B--
+
+### 15. Upload a wrong file type (should fail)
+POST http://localhost:5000/api/resume
+Authorization: Bearer {{seekerToken}}
+Content-Type: multipart/form-data; boundary=----B
+
+------B
+Content-Disposition: form-data; name="resume"; filename="bad.txt"
+Content-Type: text/plain
+
+< ./bad.txt
+------B--
+
+### 16. Apply (uses the saved resume)
+POST http://localhost:5000/api/applications
+Authorization: Bearer {{seekerToken}}
+Content-Type: application/json
+
+{
+  "job_id": {{jobId}},
+  "cover_letter": "I am very interested in this role."
+}
+
+### 17. Apply again (should say already applied)
+POST http://localhost:5000/api/applications
+Authorization: Bearer {{seekerToken}}
+Content-Type: application/json
+
+{
+  "job_id": {{jobId}}
+}
+
+### 18. Seeker tracks applications
+GET http://localhost:5000/api/applications/mine
+Authorization: Bearer {{seekerToken}}
+
+### 19. Employer sees candidates (copy the application "id" into @appId above)
+GET http://localhost:5000/api/applications/job/{{jobId}}
+Authorization: Bearer {{employerToken}}
+
+### 20. Employer shortlists
+PUT http://localhost:5000/api/applications/{{appId}}/status
+Content-Type: application/json
+Authorization: Bearer {{employerToken}}
+
+{
+  "status": "shortlisted",
+  "remarks": "Interview next week"
+}
+
+### 21. Employer downloads the resume
+GET http://localhost:5000/api/applications/{{appId}}/resume
+Authorization: Bearer {{employerToken}}
+
+### 22. Seeker's notifications (should show the status change)
+GET http://localhost:5000/api/notifications
+Authorization: Bearer {{seekerToken}}
+
+### 23. Employer's notifications (should show the new application)
+GET http://localhost:5000/api/notifications
+Authorization: Bearer {{employerToken}}
+
+
+### ===== Step 7 variables =====
+@adminToken = PASTE_EMPLOYER_TOKEN
+### 24. Admin login
+POST http://localhost:5000/api/auth/login
+Content-Type: application/json
+
+{ "email": "admin@test.com", "password": "admin123" }
+
+### 25. System report
+GET http://localhost:5000/api/admin/stats
+Authorization: Bearer {{adminToken}}
+
+### 26. All users
+GET http://localhost:5000/api/admin/users
+Authorization: Bearer {{adminToken}}
+
+### 27. Block the seeker (id 1)
+PUT http://localhost:5000/api/admin/users/1/status
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{ "status": "blocked" }
+
+### 28. Blocked seeker tries to log in (should be refused)
+POST http://localhost:5000/api/auth/login
+Content-Type: application/json
+
+{ "email": "seeker@test.com", "password": "123456" }
+
+### 29. Unblock the seeker
+PUT http://localhost:5000/api/admin/users/1/status
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{ "status": "active" }
+
+### 30. Employer tries an admin route (should be refused)
+GET http://localhost:5000/api/admin/users
+Authorization: Bearer {{employerToken}}
+
+### 31. Add skills to the seeker profile
+PUT http://localhost:5000/api/users/profile
+Content-Type: application/json
+Authorization: Bearer {{seekerToken}}
+
+{ "skills": "JavaScript, Node.js, SQL", "location": "Kolkata" }
+
+
+### 32. Employer posts a NEW job (the seeker has not applied to it)
+POST http://localhost:5000/api/jobs
+Content-Type: application/json
+Authorization: Bearer {{employerToken}}
+
+{
+  "title": "Node.js Backend Developer",
+  "description": "Work with JavaScript, Node.js and SQL databases.",
+  "qualifications": "B.Tech",
+  "location": "Kolkata",
+  "job_type": "Full-time",
+  "salary_range": "4-6 LPA",
+  "deadline": "2026-12-31"
+}
+
+### 33. Recommendations for the seeker
+GET http://localhost:5000/api/jobs/recommended
+Authorization: Bearer {{seekerToken}}
+
+### 34. Schedule an interview
+POST http://localhost:5000/api/interviews
+Content-Type: application/json
+Authorization: Bearer {{employerToken}}
+
+{
+  "application_id": 4,
+  "scheduled_at": "2026-12-10T14:30",
+  "mode": "Online",
+  "venue": "https://meet.google.com/abc-defg-hij",
+  "notes": "Bring your portfolio"
+}
+
+### 35. Seeker's interviews
+GET http://localhost:5000/api/interviews/mine
+Authorization: Bearer {{seekerToken}}
+
+### 36. Employer's interviews
+GET http://localhost:5000/api/interviews/employer
+Authorization: Bearer {{employerToken}}
+
+### 37. Reschedule (use the interview id from 36)
+PUT http://localhost:5000/api/interviews/1
+Content-Type: application/json
+Authorization: Bearer {{employerToken}}
+
+{ "scheduled_at": "2026-12-12T11:00" }
+
+### 5. Login as employer, then copy the token below
+POST http://localhost:5000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "hr@technova.com",
+  "password": "demo123"
+}
+
+### Paste the employer token here (no quotes)
+@employerToken = PASTE_EMPLOYER_TOKEN

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JobPortal - Find your job</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav id="nav"></nav>
+  <div class="container">
+    <h2 style="margin-bottom:14px">Find your next job</h2>
+    <div class="filters">
+      <input id="keyword" placeholder="Keywords (e.g. developer)">
+      <input id="location_" placeholder="Location">
+      <select id="job_type">
+        <option value="">All types</option>
+        <option>Full-time</option>
+        <option>Part-time</option>
+        <option>Internship</option>
+        <option>Contract</option>
+      </select>
+      <button onclick="loadJobs(1)">Search</button>
+    </div>
+    <div id="jobList"></div>
+    <div id="pager" style="text-align:center"></div>
+  </div>
+  <script src="/js/api.js"></script>
+  <script src="/js/jobs.js"></script>
+  <script>renderNav(); loadJobs();</script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Dashboard - JobPortal</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav id="nav"></nav>
+  <div class="container">
+    <div class="tabs">
+      <button id="btn-stats" class="active" onclick="showTab('stats'); loadStats()">Overview</button>
+      <button id="btn-users" onclick="showTab('users'); loadUsers()">Users</button>
+      <button id="btn-jobs" onclick="showTab('jobs'); loadJobs()">Jobs</button>
+      <button id="btn-apps" onclick="showTab('apps'); loadApps()">Applications</button>
+    </div>
+    <div id="tab-stats" class="tab active"><div id="statsBox"></div></div>
+    <div id="tab-users" class="tab"><div class="card" id="usersBox"></div></div>
+    <div id="tab-jobs" class="tab"><div class="card" id="jobsBox"></div></div>
+    <div id="tab-apps" class="tab"><div class="card" id="appsBox"></div></div>
+  </div>
+  <script src="/js/api.js"></script>
+  <script src="/js/admin.js"></script>
+  <script>if (requireRole('admin')) { renderNav(); loadStats(); }</script>
+</body>
+</html>
