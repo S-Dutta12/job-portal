@@ -28,8 +28,8 @@ async function addJob(employerId, j) {
   );
 }
 
-(async () => {
-  await addUser('Admin', 'admin@test.com', 'admin123', 'admin');
+async function seed() {
+  await addUser('Admin', 'admin@test.com', process.env.ADMIN_PASSWORD || 'admin123', 'admin');
 
   const e1 = await addUser('Rahul Sharma', 'hr@technova.com', 'demo123', 'employer',
     { company: 'TechNova Pvt Ltd', location: 'Kolkata', phone: '9830000001' });
@@ -47,5 +47,7 @@ async function addJob(employerId, j) {
   await addJob(e2, { title: 'Machine Learning Engineer', description: 'Train and deploy models using Python.', qualifications: 'M.Tech or M.Sc', required_skills: 'Python, Machine Learning, SQL', location: 'Bangalore', job_type: 'Full-time', salary_range: '8-12 LPA' });
 
   console.log('Demo data ready. Demo passwords: demo123 (admin: admin123)');
-  db.close();
-})();
+  }
+
+module.exports = seed;
+if (require.main === module) seed().then(() => db.close());
